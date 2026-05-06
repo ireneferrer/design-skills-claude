@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Skills for Claude — Irene F.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #f0ede8;
+    --muted: #888;
+    --accent: #c8f060;
+    --accent2: #60c8f0;
+    --accent3: #f060a8;
+    --tag-bg: #1f1f1f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+    padding: 0 clamp(1.5rem, 5vw, 4rem);
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent); }
+
+  nav { display: flex; gap: 2rem; }
+  nav a {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'DM Mono', monospace;
+    transition: color 0.2s;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  nav a:hover { color: var(--text); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    padding: clamp(5rem, 12vw, 9rem) clamp(1.5rem, 5vw, 4rem) clamp(4rem, 8vw, 6rem);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.3;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent);
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.3rem 0.9rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    letter-spacing: 0.04em;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    max-width: 14ch;
+    margin-bottom: 2rem;
+  }
+  h1 em {
+    font-style: normal;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--accent);
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
+    color: var(--muted);
+    max-width: 52ch;
+    line-height: 1.65;
+    font-weight: 300;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0a;
+    font-weight: 500;
+  }
+  .btn-primary:hover { background: #d8ff70; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--text); transform: translateY(-1px); }
+
+  /* ── STATS BAR ── */
+  .stats {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .stat {
+    flex: 1; min-width: 120px;
+    padding: 1.5rem clamp(1.5rem, 4vw, 3rem);
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-n {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 2.5rem; gap: 1rem; flex-wrap: wrap;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── SKILLS GRID ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1px;
+    border: 1px solid var(--border);
+  }
+
+  .skill-card {
+    background: var(--surface);
+    padding: 1.75rem;
+    transition: background 0.2s;
+    position: relative;
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .skill-card:hover { background: var(--surface2); }
+
+  .skill-card-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+
+  .skill-icon {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    background: var(--surface2);
+    flex-shrink: 0;
+  }
+
+  .skill-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid;
+  }
+  .type-skill { color: var(--accent); border-color: var(--accent); }
+  .type-recipe { color: var(--accent2); border-color: var(--accent2); }
+  .type-bundle { color: var(--accent3); border-color: var(--accent3); }
+
+  .skill-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .skill-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+    flex: 1;
+  }
+
+  .skill-tags {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    background: var(--tag-bg);
+    color: var(--muted);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    letter-spacing: 0.03em;
+  }
+
+  .skill-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .skill-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  .download-btn {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    text-decoration: none;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .download-btn:hover {
+    background: var(--accent);
+    color: #0a0a0a;
+  }
+  .download-btn.recipe-btn {
+    color: var(--accent2);
+    border-color: var(--accent2);
+  }
+  .download-btn.recipe-btn:hover {
+    background: var(--accent2);
+    color: #0a0a0a;
+  }
+
+  /* ── HOW TO USE ── */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .step {
+    display: flex; flex-direction: column; gap: 0.75rem;
+  }
+
+  .step-n {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--border);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .step-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .code-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    margin-top: 0.5rem;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* ── CONTRIBUTE ── */
+  .contribute-box {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .contribute-text h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+  .contribute-text p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    max-width: 50ch;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem clamp(1.5rem, 5vw, 4rem);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-left {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--text); }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .filter-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero > * { animation: fadeUp 0.6s ease both; }
+  .hero > *:nth-child(2) { animation-delay: 0.1s; }
+  .hero > *:nth-child(3) { animation-delay: 0.2s; }
+  .hero > *:nth-child(4) { animation-delay: 0.3s; }
+  .hero > *:nth-child(5) { animation-delay: 0.4s; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">design<span>skills</span>.claude</div>
+  <nav>
+    <a href="#skills">Skills</a>
+    <a href="#recipes">Recetas</a>
+    <a href="#how">Cómo usarlos</a>
+    <a href="https://github.com/ireneferrer/design-skills-claude">GitHub ↗</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-badge">Open Source · Claude Skills</div>
+  <h1>Skills de diseño para <em>Claude</em></h1>
+  <p class="hero-sub">
+    Colección de skills y recetas para diseñadores que trabajan con IA.
+    Accesibilidad, Figma MCP, design systems y más — listos para usar en tus proyectos.
+  </p>
+  <div class="hero-actions">
+    <a href="#skills" class="btn btn-primary">↓ Ver todos los skills</a>
+    <a href="https://github.com/ireneferrer/design-skills-claude" class="btn btn-ghost">Ver en GitHub</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <div class="stat-n">12</div>
+    <div class="stat-label">Skills</div>
+  </div>
+  <div class="stat">
+    <div class="stat-n">8</div>
+    <div class="stat-label">Recetas</div>
+  </div>
+  <div class="stat">
+    <div class="stat-n">3</div>
+    <div class="stat-label">Categorías</div>
+  </div>
+  <div class="stat">
+    <div class="stat-n">CC0</div>
+    <div class="stat-label">Licencia libre</div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Colección</div>
+      <h2 class="section-title">Skills y Recetas</h2>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCards('all', this)">Todos</button>
+    <button class="filter-btn" onclick="filterCards('skill', this)">Skills</button>
+    <button class="filter-btn" onclick="filterCards('recipe', this)">Recetas</button>
+    <button class="filter-btn" onclick="filterCards('a11y', this)">Accesibilidad</button>
+    <button class="filter-btn" onclick="filterCards('figma', this)">Figma</button>
+    <button class="filter-btn" onclick="filterCards('systems', this)">Design Systems</button>
+  </div>
+
+  <div class="skills-grid" id="cardsGrid">
+
+    <div class="skill-card" data-tags="skill a11y figma">
+      <div class="skill-card-top">
+        <div class="skill-icon">♿</div>
+        <span class="skill-type type-skill">Skill</span>
+      </div>
+      <div class="skill-name">Auditoría WCAG con Figma MCP</div>
+      <div class="skill-desc">Analiza componentes de Figma contra los criterios WCAG AA. Detecta fallos de contraste, navegación por teclado y texto alternativo.</div>
+      <div class="skill-tags">
+        <span class="tag">accesibilidad</span>
+        <span class="tag">figma-mcp</span>
+        <span class="tag">wcag-aa</span>
+      </div>
+      <div class="skill-footer">
+        <span class="skill-meta">v1.2 · 3 archivos</span>
+        <a href="https://github.com/ireneferrer/design-skills-claude/tree/main/accesibilidad/auditoria-wcag" class="download-btn">↓ Descargar</a>
+      </div>
+    </div>
+
+    <div class="skill-card" data-tags="skill a11y">
+      <div class="skill-card-top">
+        <div class="skill-icon">🎨</div>
+        <span class="skill-type type-skill">Skill</span>
+      </div>
+      <div class="skill-name">Corrector de Contraste</div>
+      <div class="skill-desc">Dado un color que falla AA, genera alternativas que mantienen la identidad de marca pero superan el ratio mínimo de 4.5:1.</div>
+      <div class="skill-tags">
+        <span class="tag">contraste</span>
+        <span class="tag">color</span>
+        <span class="tag">wcag-aa</span>
+      </div>
+      <div class="skill-footer">
+        <span class="skill-meta">v1.0 · 1 archivo</span>
+        <a href="#" class="download-btn">↓ Descargar</a>
+      </div>
+    </div>
+
+    <div class="skill-card" data-tags="recipe figma a11y">
+      <div class="skill-card-top">
+        <div class="skill-icon">⚡</div>
+        <span class="skill-type type-recipe">Receta</span>
+      </div>
+      <div class="skill-name">Reporte de Accesibilidad Completo</div>
+      <div class="skill-desc">Flujo de extremo a extremo: lee el archivo Figma, audita todos los componentes interactivos y genera un informe PDF con hallazgos y prioridades.</div>
+      <div class="skill-tags">
+        <span class="tag">figma-mcp</span>
+        <span class="tag">pdf</span>
+        <span class="tag">informe</span>
+      </div>
+      <div class="skill-footer">
+        <span class="skill-meta">v1.1 · 5 pasos</span>
+        <a href="#" class="download-btn recipe-btn">↓ Descargar</a>
+      </div>
+    </div>
+
+    <div class="skill-card" data-tags="skill systems figma">
+      <div class="skill-card-top">
+        <div class="skill-icon">📐</div>
+        <span class="skill-type type-skill">Skill</span>
+      </div>
+      <div class="skill-name">Documentador de Componentes</div>
+      <div class="skill-desc">Genera documentación de componentes en Markdown a partir de su estructura en Figma: variantes, props, estados y criterios de accesibilidad.</div>
+      <div class="skill-tags">
+        <span class="tag">design-system</span>
+        <span class="tag">documentación</span>
+        <span class="tag">figma-mcp</span>
+      </div>
+      <div class="skill-footer">
+        <span class="skill-meta">v1.3 · 2 archivos</span>
+        <a href="#" class="download-btn">↓ Descargar</a>
+      </div>
+    </div>
+
+    <div class="skill-card" data-tags="skill systems">
+      <div class="skill-card-top">
+        <div class="skill-icon">🔤</div>
+        <span class="skill-type type-skill">Skill</span>
+      </div>
+      <div class="skill-name">Tokens a CSS Variables</div>
+      <div class="skill-desc">Extrae tokens de diseño de Figma (colores, tipografía, espaciado) y los convierte a CSS custom properties listas para producción.</div>
+      <div class="skill-tags">
+        <span class="tag">tokens</span>
+        <span class="tag">css</span>
+        <span class="tag">design-system</span>
+      </div>
+      <div class="skill-footer">
+        <span class="skill-meta">v1.0 · 1 archivo</span>
+        <a href="#" class="download-btn">↓ Descargar</a>
+      </div>
+    </div>
+
+    <div class="skill-card" data-tags="recipe systems a11y">
+      <div class="skill-card-top">
+        <div class="skill-icon">🔍</div>
+        <span class="skill-type type-recipe">Receta</span>
+      </div>
+      <div class="skill-name">Revisión de Design System completo</div>
+      <div class="skill-desc">Audita un design system entero: consistencia de tokens, cobertura de accesibilidad, documentación faltante y componentes sin especificar estados.</div>
+      <div class="skill-tags">
+        <span class="tag">design-system</span>
+        <span class="tag">auditoría</span>
+        <span class="tag">calidad</span>
+      </div>
+      <div class="skill-footer">
+        <span class="skill-meta">v1.0 · 7 pasos</span>
+        <a href="#" class="download-btn recipe-btn">↓ Descargar</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW TO USE -->
+<section id="how">
+  <div class="section-header">
+    <div>
+      <div class="section-label">Instrucciones</div>
+      <h2 class="section-title">Cómo usarlos</h2>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-n">01</div>
+      <div class="step-title">Descarga el skill</div>
+      <div class="step-desc">Descarga la carpeta del skill desde GitHub. Cada skill incluye un <code>SKILL.md</code> y opcionalmente archivos de referencia.</div>
+    </div>
+    <div class="step">
+      <div class="step-n">02</div>
+      <div class="step-title">Colócalo en tu proyecto</div>
+      <div class="step-desc">Añade la carpeta del skill a tu proyecto de Claude. Claude Code la detecta automáticamente en el directorio de trabajo.</div>
+      <div class="code-block">mi-proyecto/
+└── skills/
+    └── auditoria-wcag/
+        └── SKILL.md</div>
+    </div>
+    <div class="step">
+      <div class="step-n">03</div>
+      <div class="step-title">Úsalo en Claude</div>
+      <div class="step-desc">Claude activa el skill automáticamente cuando detecta que la tarea lo requiere. No necesitas mencionarlo explícitamente.</div>
+    </div>
+    <div class="step">
+      <div class="step-n">04</div>
+      <div class="step-title">Para las recetas</div>
+      <div class="step-desc">Las recetas son flujos multi-paso. Sigue los pasos del <code>README.md</code> incluido en cada receta para ejecutarlas correctamente.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTRIBUTE -->
+<section>
+  <div class="contribute-box">
+    <div class="contribute-text">
+      <h3>¿Tienes un skill que compartir?</h3>
+      <p>Si has creado un skill para tu flujo de diseño, mándame un PR. La comunidad de diseñadores que trabajan con IA crece más rápido cuando compartimos lo que funciona.</p>
+    </div>
+    <div style="display:flex; gap: 0.75rem; flex-wrap: wrap;">
+      <a href="https://github.com/ireneferrer/design-skills-claude/blob/main/CONTRIBUTING.md" class="btn btn-primary">Contribuir →</a>
+      <a href="https://github.com/ireneferrer/design-skills-claude/issues/new" class="btn btn-ghost">Proponer skill</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    © 2025 · Hecho con ♥ por <a href="#" style="color: var(--accent); text-decoration: none;">Irene F.</a>
+    · Licencia CC0 — libre para usar, modificar y distribuir
+  </div>
+  <div class="footer-links">
+    <a href="https://github.com/ireneferrer/design-skills-claude">GitHub</a>
+    <a href="https://github.com/ireneferrer/design-skills-claude/blob/main/CHANGELOG.md">Changelog</a>
+    <a href="https://github.com/ireneferrer/design-skills-claude/blob/main/CONTRIBUTING.md">Contribuir</a>
+  </div>
+</footer>
+
+<script>
+  function filterCards(tag, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const cards = document.querySelectorAll('.skill-card');
+    cards.forEach(card => {
+      const tags = card.dataset.tags || '';
+      if (tag === 'all' || tags.includes(tag)) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+</script>
+</body>
+</html>
